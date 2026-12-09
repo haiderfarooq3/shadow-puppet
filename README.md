@@ -8,7 +8,7 @@ to 9:16 (Shorts, Reels, TikTok) and 16:9.
 It is a Claude Code skill: you describe a story, Claude writes the script, voices it, stages it shot by shot in
 `story.js`, checks every frame and exports the MP4. Everything is free and runs locally.
 
-Demo: (link added after upload)
+Demo: https://youtube.com/shorts/NTFu00o3aU4 (the Eureka story, public Dec 11, 2026)
 
 ![frames from the demo](docs/demo-frames.jpg)
 
