@@ -1,0 +1,1 @@
+{ "title": "The goldsmith's crown", "formats": ["9:16", "16:9"], "fps": 30, "preset": "shadow", "music": { "mood": "shadow", "seed": "archimedes", "key": 50, "bpm": 76 }, "musicDb": -16, "sfxDb": -6 }

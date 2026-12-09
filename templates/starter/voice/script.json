@@ -1,0 +1,1 @@
+{ "lead": 0.25, "tail": 1.2, "lines": [ { "id": "place", "text": "Long ago, in a city by the sea, a king wanted a new crown.", "after": 0.25 }, { "id": "idea", "text": "He gave a goldsmith a lump of gold.", "after": 0.25 }, { "id": "today", "text": "Then he waited to see what came back." } ] }

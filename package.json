@@ -1,0 +1,10 @@
+{
+ "name": "shadow-puppet",
+ "private": true,
+ "description": "shadow-puppet: shadow-puppet theatre story videos drawn in code",
+ "type": "module",
+ "license": "MIT",
+ "dependencies": {
+  "playwright": "1.58.0"
+ }
+}

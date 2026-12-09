@@ -1,0 +1,104 @@
+{
+ "lead": 0.3,
+ "tail": 1.0,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "You've made a gold crown for the king of Syracuse. And you kept some of his gold.",
+   "after": 0.3,
+   "file": "hook.wav"
+  },
+  {
+   "id": "swap",
+   "text": "In its place, you mixed in silver.",
+   "after": 0.2,
+   "file": "swap.wav"
+  },
+  {
+   "id": "weight",
+   "text": "You're careful. The crown weighs exactly what the gold did.",
+   "after": 0.3,
+   "file": "weight.wav"
+  },
+  {
+   "id": "told",
+   "text": "This is the story as a Roman writer told it, nearly two hundred years later.",
+   "after": 0.3,
+   "file": "told.wav"
+  },
+  {
+   "id": "rumour",
+   "text": "But a rumour reaches the king, Hiero.",
+   "say": "But a rumour reaches the king, Hyeero.",
+   "after": 0.2,
+   "file": "rumour.wav"
+  },
+  {
+   "id": "gods",
+   "text": "The crown is for the gods, so it can't be cut open.",
+   "after": 0.2,
+   "file": "gods.wav"
+  },
+  {
+   "id": "asks",
+   "text": "He asks a mathematician named Archimedes.",
+   "after": 0.3,
+   "file": "asks.wav"
+  },
+  {
+   "id": "bath",
+   "text": "Archimedes steps into a bath, and water spills over the side.",
+   "after": 0.2,
+   "file": "bath.wav"
+  },
+  {
+   "id": "more",
+   "text": "The deeper he sinks, the more spills out.",
+   "after": 0.2,
+   "file": "more.wav"
+  },
+  {
+   "id": "eureka",
+   "text": "The story says he runs home naked, shouting \"Eureka,\" which means \"I've found it.\"",
+   "say": "The story says he runs home naked, shouting, Yoo-reeka, which means, I've found it.",
+   "after": 0.3,
+   "file": "eureka.wav"
+  },
+  {
+   "id": "gold",
+   "text": "He takes a lump of pure gold that weighs the same as your crown.",
+   "after": 0.2,
+   "file": "gold.wav"
+  },
+  {
+   "id": "bowl",
+   "text": "Into a bowl filled to the brim. He measures the spill.",
+   "after": 0.25,
+   "file": "bowl.wav"
+  },
+  {
+   "id": "yours",
+   "text": "Then your crown goes in.",
+   "after": 0.2,
+   "file": "yours.wav"
+  },
+  {
+   "id": "silver",
+   "text": "Silver is lighter than gold, so your crown is bigger.",
+   "after": 0.2,
+   "file": "silver.wav"
+  },
+  {
+   "id": "spill",
+   "text": "It spills more water.",
+   "after": 0.35,
+   "file": "spill.wav"
+  },
+  {
+   "id": "pair",
+   "text": "To the scales, your crown was perfect. To the water, it was too big.",
+   "after": 0.2,
+   "file": "pair.wav"
+  }
+ ]
+}
