@@ -17,9 +17,9 @@ Pieces live in the user's project, e.g. `<project>/pieces/<name>/`. `examples/ar
 (read its `story.js` before writing a new one).
 
 ## 0. Setup check
-`$SP doctor` checks Node, ffmpeg, Playwright + Chromium, whisper-cli + model and the voice (Phonon, a Python package) and
-prints the fix for anything missing. The voice lives in its own venv, `~/.cache/phonon/venv` (or set `PHONON_PY` to a Python
-that has `ptts` and `soundfile`). For the older Kokoro voice (`--engine kokoro`) set `KOKORO_PY` to a Python that has
+`$SP doctor` checks Node, ffmpeg, Playwright + Chromium, whisper-cli + model and the narrator and prints the fix for anything
+missing. No Phonon yet? `$SP voice --setup` installs it once into `~/.cache/phonon/venv` (free, Python 3.9 or newer). For the
+older Kokoro voice (`--engine kokoro`) set `KOKORO_PY` to a Python that has
 `kokoro-onnx` and `soundfile` (PowerShell: `$env:KOKORO_PY = 'C:/path/to/python.exe'`).
 
 ## 1. Script (facts first)
@@ -34,8 +34,8 @@ that has `ptts` and `soundfile`). For the older Kokoro voice (`--engine kokoro`)
 ## 2. Voice + timing
 `$SP new <project>/pieces/<name>` copies the starter (`--from archimedes-crown` copies the example). Edit the script, then
 `$SP voice <piece> [--voice Preston] [--speed 1.15] [--only id1,id2]`: one Phonon take per line, joined, then every word
-timed with whisper.cpp. Preston is low and calm, `Miles` quicker, `Juniper` a woman; English only. `--only` takes single
-lines again in the voice the piece already has (`--seed 1` = another reading), `--engine kokoro` makes the older voice. Read the `align: N/M words heard` line (aim for 90%+); re-voice or reword misheard lines.
+timed with whisper.cpp. Preston is low and calm, `Miles` quicker, `Juniper` a woman, `Sterling` a showman; English only (a line in another language, or a missing Phonon, goes to Kokoro). `--only` takes single
+lines again in the voice the piece already has (`--seed 1` = another reading), `--engine kokoro` or a Kokoro name (`--voice am_michael`) makes the older voice. Read the `align: N/M words heard` line (aim for 90%+); re-voice or reword misheard lines.
 
 ## 3. Scenes (`story.js`)
 ```js

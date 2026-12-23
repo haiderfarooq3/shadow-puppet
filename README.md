@@ -34,13 +34,14 @@ git clone <this repo> ~/.claude/skills/shadow-puppet
 cd ~/.claude/skills/shadow-puppet
 npm install
 npx playwright install chromium
+node bin/shadow-puppet.mjs voice --setup
 ```
 
 You also need:
 
-- The voice, Phonon: `python -m venv ~/.cache/phonon/venv`, then `pip install ptts==0.10.0 soundfile` with that venv's pip
-  (or set `PHONON_PY` to a Python that has both). The model (65 MB) downloads itself the first time.
-- Only for the older voice (`--engine kokoro`): Python 3 with `kokoro-onnx` and `soundfile`, plus the Kokoro model files
+- Python 3.9 or newer for the narrator, Phonon: the last line above installs it once (free, about 100 MB with its model). The model
+  and its voices are [Apache 2.0](https://huggingface.co/gradium/phonon-31m-en), so paid work is fine.
+- Only for the older voice and lines that aren't in English (`--engine kokoro`): Python 3 with `kokoro-onnx` and `soundfile`, plus the Kokoro model files
   `kokoro-v1.0.onnx` and `voices-v1.0.bin` (from the kokoro-onnx releases) in `~/.cache/kokoro/models` and
   `~/.cache/kokoro/voices`. Set `KOKORO_PY` if your default `python` doesn't have them.
 - whisper.cpp: `whisper-cli` on PATH (or in `~/.cache/whisper/`) and the `ggml-base.en.bin` model in `~/.cache/whisper/`.
