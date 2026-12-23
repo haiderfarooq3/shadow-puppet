@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// shadow-puppet: shadow-puppet theatre story videos drawn in code. Free and local (Canvas 2D in Chromium, Kokoro, whisper.cpp, ffmpeg).
+// shadow-puppet: shadow-puppet theatre story videos drawn in code. Free and local (Canvas 2D in Chromium, Phonon or Kokoro, whisper.cpp, ffmpeg).
 //   shadow-puppet doctor                                   check every dependency, print the fix for anything missing
 //   shadow-puppet new <piece-dir> [--from archimedes-crown]  copy the starter (or an example) into <piece-dir>
-//   shadow-puppet voice <piece> [--voice am_michael] [--speed 1.15] [--only id1,id2]
-//                                                      one Kokoro take per script line -> voice.wav + word times (whisper.cpp)
+//   shadow-puppet voice <piece> [--voice Preston] [--speed 1.15] [--only id1,id2] [--engine phonon|kokoro]
+//                                                      one Phonon take per script line -> voice.wav + word times (whisper.cpp)
 //   shadow-puppet still <piece> <t1,t2,..|shots> <out.png> [--format 9:16|16:9] [--scale 0.3] [--cols 7]
 //   shadow-puppet check <piece> [--format F]               captions/callouts inside the safe zone, no overlaps, deterministic frames
 //   shadow-puppet export <piece> [out.mp4] [--format F] [--workers 3]
@@ -27,6 +27,7 @@ const WHISPER_MODEL = process.env.WHISPER_MODEL || path.join(whisperDir, 'ggml-b
 const KOKORO_DIR = process.env.KOKORO_DIR || firstExisting(path.join(HOME, '.cache', 'kokoro'), path.join(HOME, '.cache', 'hyperframes', 'tts')) || path.join(HOME, '.cache', 'kokoro');
 const pyOK = (py) => (WIN && /\.(cmd|bat)$/i.test(py) ? spawnSync(`"${py}" -c "import kokoro_onnx, soundfile"`, { stdio: 'ignore', shell: true }) : spawnSync(py, ['-c', 'import kokoro_onnx, soundfile'], { stdio: 'ignore' })).status === 0;
 const KOKORO_PY = process.env.KOKORO_PY || [WIN ? 'python' : 'python3', 'python3', 'python'].find((p) => { try { return pyOK(p); } catch { return false; } }) || (WIN ? 'python' : 'python3');
+const PHONON_PY = process.env.PHONON_PY || firstExisting(path.join(HOME, '.cache', 'phonon', 'venv', WIN ? 'Scripts/python.exe' : 'bin/python')) || (WIN ? 'python' : 'python3');
 const env = { ...process.env, WHISPER_CLI, WHISPER_MODEL, KOKORO_DIR, PYTHONUTF8: '1' };
 delete env.NODE_PATH;
 const q = (a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
@@ -45,8 +46,9 @@ switch (cmd) {
     line(!!pw && exists(pw.chromium.executablePath()), 'chromium for playwright', `cd "${SKILL}" && npx playwright install chromium`);
     line(spawnSync(WHISPER_CLI, ['-h'], { stdio: 'ignore' }).status === 0, `whisper-cli (${WHISPER_CLI})`, 'build whisper.cpp or download a release; put whisper-cli on PATH or set WHISPER_CLI');
     line(exists(WHISPER_MODEL), `whisper model (${WHISPER_MODEL})`, 'download ggml-base.en.bin from huggingface.co/ggerganov/whisper.cpp into ~/.cache/whisper/');
-    line(pyOK(KOKORO_PY), `kokoro python (${KOKORO_PY})`, 'pip install kokoro-onnx soundfile (or set KOKORO_PY to a python that has them)');
-    line(exists(path.join(KOKORO_DIR, 'models', 'kokoro-v1.0.onnx')) && exists(path.join(KOKORO_DIR, 'voices', 'voices-v1.0.bin')), `kokoro model files (${KOKORO_DIR})`, 'download kokoro-v1.0.onnx and voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx releases into <KOKORO_DIR>/models and <KOKORO_DIR>/voices');
+    line(spawnSync(PHONON_PY, ['-c', 'import ptts, soundfile'], { stdio: 'ignore', env }).status === 0, `phonon python (${PHONON_PY})`, 'pip install ptts==0.10.0 soundfile into a venv at ~/.cache/phonon/venv, or set PHONON_PY (the model, 65 MB, downloads itself the first time)');
+    if (process.env.KOKORO_PY) line(pyOK(KOKORO_PY), `kokoro python (${KOKORO_PY}), only for --engine kokoro`, 'pip install kokoro-onnx soundfile (or set KOKORO_PY to a python that has them)');
+    if (process.env.KOKORO_PY) line(exists(path.join(KOKORO_DIR, 'models', 'kokoro-v1.0.onnx')) && exists(path.join(KOKORO_DIR, 'voices', 'voices-v1.0.bin')), `kokoro model files (${KOKORO_DIR})`, 'download kokoro-v1.0.onnx and voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx releases into <KOKORO_DIR>/models and <KOKORO_DIR>/voices');
     if (pw && exists(pw.chromium.executablePath())) {
       const args = WIN ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=vulkan', '--enable-features=Vulkan', '--enable-gpu', '--ignore-gpu-blocklist'];
       const b = await pw.chromium.launch({ args }); const p = await b.newPage();
@@ -65,9 +67,16 @@ switch (cmd) {
     console.log(`new piece: ${dest} (from ${path.relative(SKILL, from)}). Next: edit voice/script.json, then: shadow-puppet voice ${rest[0]}`); break;
   }
   case 'voice': {
-    const piece = rest[0]; if (!piece) { console.error('usage: shadow-puppet voice <piece> [--voice am_michael] [--speed 1.15] [--only ids]'); process.exit(2); }
-    const kargs = [path.join(T, 'kokoro_lines.py'), piece, '--voice', opt('voice', 'am_michael'), '--speed', opt('speed', '1.15'), ...(opt('only') ? ['--only', opt('only')] : [])];
-    if (run(KOKORO_PY, ['-u', ...kargs])) process.exit(1);
+    const piece = rest[0]; if (!piece) { console.error('usage: shadow-puppet voice <piece> [--voice Preston] [--speed 1.15] [--only ids] [--engine phonon|kokoro]'); process.exit(2); }
+    // a line taken again (--only) keeps the engine and the voice of the other lines; script.json remembers them. Voiced pieces from before Dec 24, 2026 don't say it: they are Kokoro ones
+    const SJ = path.join(piece, 'voice', 'script.json'), S0 = JSON.parse(fs.readFileSync(SJ, 'utf8').replace(/^\uFEFF/, '')), only = opt('only');
+    const had = S0.engine ?? (S0.lines.some((L) => L.file) ? 'kokoro' : null), keep = only && had ? S0 : {}, engine = opt('engine', only && had ? had : 'phonon');
+    const E = { phonon: { py: PHONON_PY, tool: 'phonon_lines.py', voice: 'Preston' }, kokoro: { py: KOKORO_PY, tool: 'kokoro_lines.py', voice: 'am_michael' } }[engine];
+    if (!E) { console.error('--engine phonon or --engine kokoro'); process.exit(2); }
+    if (only && had && had !== engine) { console.error(`the other lines of this piece are ${had} takes: run the whole voice step, or leave --engine away`); process.exit(2); }
+    const voice = opt('voice', keep.voice ?? E.voice), speed = String(opt('speed', keep.speed ?? '1.15'));
+    if (run(E.py, ['-u', path.join(T, E.tool), piece, '--voice', voice, '--speed', speed, ...(opt('seed') ? ['--seed', opt('seed')] : []), ...(only ? ['--only', only] : [])])) process.exit(1);
+    if (!only) { const S = JSON.parse(fs.readFileSync(SJ, 'utf8')); Object.assign(S, { engine, voice, speed: Number(speed) }); fs.writeFileSync(SJ, JSON.stringify(S, null, 1)); }
     if (node('voice.mjs', [piece])) process.exit(1);
     process.exit(node('align.mjs', [piece]));
   }

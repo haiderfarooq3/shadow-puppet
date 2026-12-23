@@ -1,6 +1,6 @@
 ---
 name: "shadow-puppet"
-description: "Make a narrated story video that looks like a shadow-puppet show on a warm backlit paper screen: jet-black jointed rod puppets with profile faces, cut-out patterns and coloured gel inserts (a gold crown, blue water, a red cloak), layered cut-paper scenery (cities, temples, palms, palaces, bath houses, waves), a slow lamp flicker, word-synced cream captions and a place card on a dark paper strip. Free and local: Canvas 2D in headless Chromium, Kokoro voice, whisper.cpp word timing, ffmpeg, an original plucked-string score and sound effects synthesized in code. 9:16 and 16:9 from the same piece. Use when the user asks for a shadow-puppet, shadow-theatre or silhouette story video, a fable, myth, legend or history anecdote told with puppets, or this backlit paper-screen look."
+description: "Make a narrated story video that looks like a shadow-puppet show on a warm backlit paper screen: jet-black jointed rod puppets with profile faces, cut-out patterns and coloured gel inserts (a gold crown, blue water, a red cloak), layered cut-paper scenery (cities, temples, palms, palaces, bath houses, waves), a slow lamp flicker, word-synced cream captions and a place card on a dark paper strip. Free and local: Canvas 2D in headless Chromium, Phonon voice, whisper.cpp word timing, ffmpeg, an original plucked-string score and sound effects synthesized in code. 9:16 and 16:9 from the same piece. Use when the user asks for a shadow-puppet, shadow-theatre or silhouette story video, a fable, myth, legend or history anecdote told with puppets, or this backlit paper-screen look."
 argument-hint: "[story or topic] [9:16 | 16:9]"
 ---
 
@@ -17,23 +17,25 @@ Pieces live in the user's project, e.g. `<project>/pieces/<name>/`. `examples/ar
 (read its `story.js` before writing a new one).
 
 ## 0. Setup check
-`$SP doctor` checks Node, ffmpeg, Playwright + Chromium, whisper-cli + model and Kokoro (Python + model files) and prints
-the fix for anything missing. On Windows set `KOKORO_PY` to a Python that has `kokoro-onnx` and `soundfile` if `python`
-on PATH doesn't (PowerShell: `$env:KOKORO_PY = 'C:/path/to/python.exe'`).
+`$SP doctor` checks Node, ffmpeg, Playwright + Chromium, whisper-cli + model and the voice (Phonon, a Python package) and
+prints the fix for anything missing. The voice lives in its own venv, `~/.cache/phonon/venv` (or set `PHONON_PY` to a Python
+that has `ptts` and `soundfile`). For the older Kokoro voice (`--engine kokoro`) set `KOKORO_PY` to a Python that has
+`kokoro-onnx` and `soundfile` (PowerShell: `$env:KOKORO_PY = 'C:/path/to/python.exe'`).
 
 ## 1. Script (facts first)
 - 12-16 short lines for a 45-60 s Short (about 2.8-3 words a second), one idea per line.
 - Check every claim against a primary source and two reliable secondary sources; keep them in `sources.md` next to the
   piece. When the record is unsure (old anecdotes, legends), say so in the script ("The story says ...").
-- Digits in `text` (captions), the spoken form in `say` when Kokoro would misread a word or a name:
+- Digits in `text` (captions), the spoken form in `say` when the voice would misread a word or a name:
   `{ "id": "rumour", "text": "... the king, Hiero.", "say": "... the king, Hyeero." }`.
 - `voice/script.json`: `{ "lead": 0.3, "tail": 1.0, "lines": [{ "id": "hook", "text": "...", "after": 0.3 }] }`. A line id
   can't be `voice`.
 
 ## 2. Voice + timing
 `$SP new <project>/pieces/<name>` copies the starter (`--from archimedes-crown` copies the example). Edit the script, then
-`$SP voice <piece> [--voice am_michael] [--speed 1.15] [--only id1,id2]`: one Kokoro take per line, joined, then every word
-timed with whisper.cpp. Read the `align: N/M words heard` line (aim for 90%+); re-voice or reword misheard lines.
+`$SP voice <piece> [--voice Preston] [--speed 1.15] [--only id1,id2]`: one Phonon take per line, joined, then every word
+timed with whisper.cpp. Preston is low and calm, `Miles` quicker, `Juniper` a woman; English only. `--only` takes single
+lines again in the voice the piece already has (`--seed 1` = another reading), `--engine kokoro` makes the older voice. Read the `align: N/M words heard` line (aim for 90%+); re-voice or reword misheard lines.
 
 ## 3. Scenes (`story.js`)
 ```js

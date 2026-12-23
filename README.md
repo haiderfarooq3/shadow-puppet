@@ -38,7 +38,9 @@ npx playwright install chromium
 
 You also need:
 
-- Python 3 with `kokoro-onnx` and `soundfile` (`pip install kokoro-onnx soundfile`), plus the Kokoro model files
+- The voice, Phonon: `python -m venv ~/.cache/phonon/venv`, then `pip install ptts==0.10.0 soundfile` with that venv's pip
+  (or set `PHONON_PY` to a Python that has both). The model (65 MB) downloads itself the first time.
+- Only for the older voice (`--engine kokoro`): Python 3 with `kokoro-onnx` and `soundfile`, plus the Kokoro model files
   `kokoro-v1.0.onnx` and `voices-v1.0.bin` (from the kokoro-onnx releases) in `~/.cache/kokoro/models` and
   `~/.cache/kokoro/voices`. Set `KOKORO_PY` if your default `python` doesn't have them.
 - whisper.cpp: `whisper-cli` on PATH (or in `~/.cache/whisper/`) and the `ggml-base.en.bin` model in `~/.cache/whisper/`.
@@ -54,7 +56,7 @@ Ask Claude Code for a shadow-puppet video ("make a shadow-puppet Short about ...
 SP="node ~/.claude/skills/shadow-puppet/bin/shadow-puppet.mjs"
 $SP new pieces/my-story                     # or --from archimedes-crown for the full example
 # edit pieces/my-story/voice/script.json
-$SP voice pieces/my-story                   # Kokoro voice + whisper word timing
+$SP voice pieces/my-story                   # Phonon voice + whisper word timing
 # write pieces/my-story/story.js (see SKILL.md and examples/archimedes-crown/story.js)
 $SP still pieces/my-story shots sheet.png --scale 0.2 --cols 8
 $SP check pieces/my-story                   # and --format 16:9
@@ -68,5 +70,5 @@ Tested on Windows 11; macOS and Linux untested.
 
 ## License
 
-MIT, see `LICENSE`. Third-party notices (Playwright, Kokoro, whisper.cpp, ffmpeg and the bundled OFL fonts) are in
+MIT, see `LICENSE`. Third-party notices (Playwright, Phonon, Kokoro, whisper.cpp, ffmpeg and the bundled OFL fonts) are in
 `NOTICE.md`.
