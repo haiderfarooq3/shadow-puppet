@@ -160,7 +160,8 @@ if (cmd === 'still') {
   else if (sb64) args = ['-i', score, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11'];
   if (args) { const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args, '-ar', '48000', '-t', dur, wav], { stdio: 'inherit' }); if (r.status !== 0) { console.error('audio mix failed'); process.exit(1); } }
   const final = path.join(RENDERS, `final-${FORMAT.replace(':', 'x')}.mp4`);
-  const vargs = ['-y', '-hide_banner', '-loglevel', 'error', '-framerate', String(meta.fps), '-i', path.join(FR, `f%05d.${ext}`), ...(args ? ['-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '192k'] : []), '-c:v', 'libx264', '-preset', 'medium', '-crf', String(PIECE.crf ?? 19), '-pix_fmt', 'yuv420p', '-r', String(meta.fps), '-frames:v', String(N), '-movflags', '+faststart', final];
+  // sound at 320k without noise substitution: at 192k ffmpeg's AAC could push a clean mix over the true-peak limit
+  const vargs = ['-y', '-hide_banner', '-loglevel', 'error', '-framerate', String(meta.fps), '-i', path.join(FR, `f%05d.${ext}`), ...(args ? ['-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '320k', '-aac_pns', '0'] : []), '-c:v', 'libx264', '-preset', 'medium', '-crf', String(PIECE.crf ?? 19), '-pix_fmt', 'yuv420p', '-r', String(meta.fps), '-frames:v', String(N), '-movflags', '+faststart', final];
   const r = spawnSync('ffmpeg', vargs, { stdio: 'inherit' });
   if (r.status !== 0) { console.error('ffmpeg encode failed'); process.exit(1); }
   fs.writeFileSync(path.join(RENDERS, 'captions.srt'), srt);
