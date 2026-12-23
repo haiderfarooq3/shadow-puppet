@@ -34,7 +34,7 @@ older Kokoro voice (`--engine kokoro`) set `KOKORO_PY` to a Python that has
 ## 2. Voice + timing
 `$SP new <project>/pieces/<name>` copies the starter (`--from archimedes-crown` copies the example). Edit the script, then
 `$SP voice <piece> [--voice Preston] [--speed 1.15] [--only id1,id2]`: one Phonon take per line, joined, then every word
-timed with whisper.cpp. Preston is low and calm, `Miles` quicker, `Juniper` a woman, `Sterling` a showman; English only (a line in another language, or a missing Phonon, goes to Kokoro). `--only` takes single
+timed with whisper.cpp. `Preston` is low and steady (legends, history), `Miles` drops low and comes back up (twists), `Juniper` is a warm woman's voice (gentle, personal stories), `Sterling` a showman, `Micah` bright and quick (funny stories). English only (a line in another language, or a missing Phonon, goes to Kokoro). Phonon reads a year the way people say it (1849 is "eighteen forty-nine"); for a count, write 1,849 with the comma. `--only` takes single
 lines again in the voice the piece already has (`--seed 1` = another reading), `--engine kokoro` or a Kokoro name (`--voice am_michael`) makes the older voice. Read the `align: N/M words heard` line (aim for 90%+); re-voice or reword misheard lines.
 
 ## 3. Scenes (`story.js`)

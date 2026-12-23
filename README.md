@@ -69,6 +69,18 @@ $SP export pieces/my-story out-16x9.mp4 --format 16:9
 
 Tested on Windows 11; macOS and Linux untested.
 
+## The voice
+
+The narrator is `Preston`. Pick another one with `$SP voice pieces/my-story --voice Juniper`:
+
+- `Miles`: drops low and comes back up. For stories, twists, how things work
+- `Preston`: low, steady, clear. For facts, numbers, news, documentary
+- `Juniper`: a warm woman's voice. For gentle and personal stories
+- `Sterling`: a showman. For old newsreels, ads
+- `Micah`: bright and quick. For light, funny videos
+
+They read English only. A line in another language goes to Kokoro, the older voice.
+
 ## License
 
 MIT, see `LICENSE`. Third-party notices (Playwright, Phonon, Kokoro, whisper.cpp, ffmpeg and the bundled OFL fonts) are in
