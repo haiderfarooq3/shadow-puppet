@@ -161,7 +161,7 @@ function makeS(shot) {
   S.screen = (o = {}) => { S.hasScreen = true; S.look(Array.isArray(o.gel) ? 'amber' : o.gel || 'amber'); return S.layer(1, (c, t) => drawScreen(c, S, o, t), { z: -10 }); };
   // cut-paper scenery: S.scenery(kind, { far: 0..1 (softer, lighter, less parallax), z, ...options }) (SCENERY in kit/screen.js)
   S.scenery = (kind, o = {}) => { const f = SCENERY[kind]; if (!f) throw new Error(`no scenery "${kind}"`); const far = o.far ?? 0; return S.layer(o.depth ?? 1 - far * 0.05, (c, t) => f(c, o, t, S), { blur: o.blur ?? (far > 0.02 ? far * 7 : 0), alpha: o.alpha ?? 1 - far * 0.62, iso: true, z: o.z ?? (kind === 'ground' ? 50 : 0.5 + (1 - far) * 0.4) }); };
-  // a sound effect at a word or time: S.sfx('splash' | 'pour' | 'clink' | 'murmur' | 'rustle' | 'drum' | 'whoosh', at, { dur, gain })
+  // a sound effect at a word or time: S.sfx('splash' | 'pour' | 'clink' | 'murmur' | 'rustle' | 'drum' | 'whoosh' | 'baa' | 'hiss' | 'munch', at, { dur, gain, pitch })
   S.sfx = (kind, at = 0, o = {}) => { S.sfxCues.push({ ...o, kind, t: S.t0 + S.tt(at, 0) }); return S; };
   // prop(name, { x, y, scale, rot (deg), flip, depth, blur, ...prop options }) -> handle; change handle fields in S.every
   S.prop = (name, o = {}) => {

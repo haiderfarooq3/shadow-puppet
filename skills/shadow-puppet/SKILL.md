@@ -115,7 +115,7 @@ Helpers: `SHADOW.sil(ctx, path)` (black fill with even-odd holes), `SHADOW.gel(c
   `S.cam.fn((t) => ({ x, y, h }))` to follow a runner. The same h shows ~0.56 h of width in 9:16 and ~1.78 h in 16:9: pick
   per format with `S.wide` (e.g. `from: S.wide ? 150 : 215`). Keep the subject in the upper-middle; captions sit at 0.715.
 - `S.title('SYRACUSE, SICILY')`: serif place card on a dark torn-paper strip (establishing shots only).
-- `S.sfx(kind, at, { dur, gain })`: `splash`, `pour`, `clink`, `murmur`, `rustle`, `drum`, `whoosh`. Paper rustles are
+- `S.sfx(kind, at, { dur, gain })`: `splash`, `pour`, `clink`, `murmur`, `rustle`, `drum`, `whoosh`, `baa` (a goat; `pitch` 1.3 = a kid), `hiss` (a snake), `munch` (chewing). Paper rustles are
   added on every cut automatically (`"rustle": false` in piece.json to turn off). Keep effects soft (gain 0.3-0.5) or
   between words: a loud splash or murmur under a word makes it hard to hear.
 
@@ -146,6 +146,8 @@ Helpers: `SHADOW.sil(ctx, path)` (black fill with even-odd holes), `SHADOW.gel(c
 - Put a puppet that stands inside a tub behind it (`z: 0.98` puppet, `z: 1.01` tub); the water gel is translucent, so the
   body shows through it as a shadow.
 - Hand close-ups that leave the head out of frame fail the check; frame `ms` with a bigger `fill` instead.
+- Your own shapes in `S.draw`: don't put `roundRect` in one path together with `arc` or capsule shapes. In headless Chromium
+  the shapes drawn after it can go missing without an error. Use a plain polygon, or two fills.
 - Long captions are fitted to 69% of the 9:16 width (left of the Shorts buttons). Keep chunks short.
 - Readable text belongs in captions and the place card only; props carry no writing (the scroll has plain ruled marks).
 - The look is an original take on the genre: never copy a specific tradition's puppet designs, religious figures, or

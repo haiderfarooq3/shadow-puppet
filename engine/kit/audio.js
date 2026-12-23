@@ -1,7 +1,7 @@
 // shadow-puppet music bed + sound effects (from paint-tale / cel-story): original scores synthesized in an OfflineAudioContext
 // (deterministic, no samples). moods: 'shadow' (the default: plucked kithara-like strings, a low frame drum, a soft flute
 // drone), 'storybook' (music box), 'story', 'tense', 'hopeful'. renderSfx() makes the effects track (paper rustle on cuts,
-// water splash and pour, metal clink, crowd murmur, drum, whoosh).
+// water splash and pour, metal clink, crowd murmur, drum, whoosh, goat, snake, chewing).
 import { RNG, clamp } from './core.js';
 
 // a plucked string (Karplus-Strong) rendered sample by sample from seeded noise: same seed = same pluck
@@ -66,7 +66,7 @@ async function renderShadow(duration, opts = {}) {
   return encodeWav(buf.getChannelData(0), buf.getChannelData(1), sr, Math.ceil(duration * sr));
 }
 
-// the effects track: cues = [{ t, kind, dur, gain }]. kinds: rustle (paper, on cuts), splash, pour, clink, murmur, drum, whoosh
+// the effects track: cues = [{ t, kind, dur, gain }]. kinds: rustle (paper, on cuts), splash, pour, clink, murmur, drum, whoosh, baa (a goat), hiss (a snake), munch
 export async function renderSfx(duration, cues = [], opts = {}) {
   const sr = 48000, len = Math.ceil((duration + 0.5) * sr), ac = new OfflineAudioContext(2, len, sr);
   const master = ac.createGain(); master.gain.value = opts.gain ?? 1; master.connect(ac.destination);
@@ -82,6 +82,9 @@ export async function renderSfx(duration, cues = [], opts = {}) {
     else if (c.kind === 'clink') { for (const [dt, a] of [[0, 1], [0.13, 0.45]]) for (const [fr, amp, rel] of [[2240, 0.06, 0.5], [3390, 0.045, 0.35], [5150, 0.03, 0.22], [7400, 0.015, 0.12]]) { const tt = t0 + dt, o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = fr * (1 + R.r(-0.01, 0.01)); const g = ac.createGain(); env(g, tt, 0.002, amp * a * g0, rel); o.connect(g); g.connect(master); o.start(tt); o.stop(tt + rel + 0.05); } }
     else if (c.kind === 'murmur') { const d = c.dur ?? 2; for (const fc of [380, 650, 1050]) { const s = nsrc(t0, d, R.r(0, 2)), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fc; f.Q.value = 2.2; const g = ac.createGain(); g.gain.setValueAtTime(0, t0); for (let i = 0; i * 0.16 < d; i++) g.gain.linearRampToValueAtTime(R.r(0.02, 0.11) * g0 * clamp(i * 0.16 / 0.3) * clamp((d - i * 0.16) / 0.4), t0 + i * 0.16); g.gain.linearRampToValueAtTime(0.0001, t0 + d); s.connect(f); f.connect(g); g.connect(master); } }
     else if (c.kind === 'drum') { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(48, t0 + 0.3); const g = ac.createGain(); env(g, t0, 0.004, 0.5 * g0, 0.5); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.6); }
+    else if (c.kind === 'baa') { const n = 0.74, mix = ac.createGain(); mix.gain.setValueAtTime(0, t0); mix.connect(master); const o = ac.createOscillator(); o.type = 'sawtooth'; for (let i = 0; i <= 74; i++) { const q = i / 100, w = Math.sin((Math.PI * 2) * 10.5 * q + 1.5 * Math.sin(q * 9)); o.frequency.linearRampToValueAtTime((c.pitch ?? 1) * (395 + 45 * Math.sin(Math.min(1, q / 0.5) * Math.PI) - 60 * Math.max(0, q - 0.45) + 22 * w), t0 + q); mix.gain.linearRampToValueAtTime(0.5 * g0 * Math.min(1, q / 0.03) * Math.max(0, Math.min(1, (n - q) / 0.16)) * (0.62 + 0.38 * w), t0 + q); } for (const [fc, q, a] of [[1000, 3.2, 1], [1750, 5, 0.8], [2900, 5, 0.45]]) { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fc; f.Q.value = q; const g = ac.createGain(); g.gain.value = a; o.connect(f); f.connect(g); g.connect(mix); } o.start(t0); o.stop(t0 + n + 0.02); }
+    else if (c.kind === 'hiss') { const d = c.dur ?? 0.6, s = nsrc(t0, d, R.r(0, 2)), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 6200; f.Q.value = 1.1; const g = ac.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.34 * g0, t0 + 0.06); g.gain.linearRampToValueAtTime(0.2 * g0, t0 + d * 0.6); g.gain.linearRampToValueAtTime(0.0001, t0 + d); s.connect(f); f.connect(g); g.connect(master); }
+    else if (c.kind === 'munch') { for (const [dt, a] of [[0, 1], [0.05, 0.6], [0.1, 0.8]]) { const tt = t0 + dt, s = nsrc(tt, 0.07, R.r(0, 2)), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = R.r(900, 1700); f.Q.value = 0.9; const g = ac.createGain(); env(g, tt, 0.004, 0.34 * a * g0, 0.055); s.connect(f); f.connect(g); g.connect(master); } }
     else if (c.kind === 'whoosh') { const d = c.dur ?? 0.6, s = nsrc(t0, d, R.r(0, 2)), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(380, t0); f.frequency.exponentialRampToValueAtTime(2600, t0 + d); const g = ac.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.25 * g0, t0 + d * 0.6); g.gain.linearRampToValueAtTime(0.0001, t0 + d); s.connect(f); f.connect(g); g.connect(master); }
   });
   const buf = await ac.startRendering();
