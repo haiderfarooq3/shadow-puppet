@@ -161,7 +161,8 @@ if (cmd === 'still') {
   if (args) { const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args, '-ar', '48000', '-t', dur, wav], { stdio: 'inherit' }); if (r.status !== 0) { console.error('audio mix failed'); process.exit(1); } }
   const final = path.join(RENDERS, `final-${FORMAT.replace(':', 'x')}.mp4`);
   // sound at 320k without noise substitution: at 192k ffmpeg's AAC could push a clean mix over the true-peak limit
-  const vargs = ['-y', '-hide_banner', '-loglevel', 'error', '-framerate', String(meta.fps), '-i', path.join(FR, `f%05d.${ext}`), ...(args ? ['-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '320k', '-aac_pns', '0'] : []), '-c:v', 'libx264', '-preset', 'medium', '-crf', String(PIECE.crf ?? 19), '-pix_fmt', 'yuv420p', '-r', String(meta.fps), '-frames:v', String(N), '-movflags', '+faststart', final];
+  // the frames are full-range JPEG: convert to normal video range (yuv420p, BT.709), or some players show the blacks and whites wrong
+  const vargs = ['-y', '-hide_banner', '-loglevel', 'error', '-framerate', String(meta.fps), '-i', path.join(FR, `f%05d.${ext}`), ...(args ? ['-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '320k', '-aac_pns', '0'] : []), '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709', '-c:v', 'libx264', '-preset', 'medium', '-crf', String(PIECE.crf ?? 19), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-r', String(meta.fps), '-frames:v', String(N), '-movflags', '+faststart', final];
   const r = spawnSync('ffmpeg', vargs, { stdio: 'inherit' });
   if (r.status !== 0) { console.error('ffmpeg encode failed'); process.exit(1); }
   fs.writeFileSync(path.join(RENDERS, 'captions.srt'), srt);
