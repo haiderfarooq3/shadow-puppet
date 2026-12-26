@@ -85,3 +85,5 @@ They read English only. A line in another language goes to Kokoro, the older voi
 
 MIT, see `LICENSE`. Third-party notices (Playwright, Phonon, Kokoro, whisper.cpp, ffmpeg and the bundled OFL fonts) are in
 `NOTICE.md`.
+
+Want one made for your product or channel instead? [Pick a style and say what it's for](https://haiderfarooq.dev/content?style=shadow-puppet#start).
